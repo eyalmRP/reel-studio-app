@@ -235,6 +235,20 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
     sitOn(L, p, [la[0], la[1]], [pa[0] + off[0], pa[1] + off[1]]);
   }
   function pos(L, xy) { P(L, "ADBE Position").setValue(xy); }
+  // A null the whole scene hangs from (the shake and the cameras): its
+  // anchor on its position, both the screen's middle, so at rest its own
+  // space is the screen's. A null turns about its top-left corner, and a
+  // camera's move is in screen numbers: hung under another camera, CAMERA's
+  // numbers were read from SPIN CAMERA's corner and every project with a
+  // tease put the picture's corner in the middle (After Effects 26.5, the
+  // 4-2 test). Now what hangs from one keeps its numbers.
+  function screenNull(name) {
+    var n = main.layers.addNull(DUR);
+    n.name = name;
+    P(n, "ADBE Anchor Point").setValue([W / 2, H / 2]);
+    pos(n, [W / 2, H / 2]);
+    return n;
+  }
   function fx(L, match, name) { var e = L.property("ADBE Effect Parade").addProperty(match); if (name) e.name = name; return e; }
   function slider(L, name) { return fx(L, "ADBE Slider Control", name).property(1); }
   // Where a layer plays, in its comp's time: its source from s (its start
@@ -4354,8 +4368,7 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
       bgDk = main.layers.addSolid([0, 0, 0], "Background Darken", W, H, 1, DUR);
       P(bgDk, "ADBE Opacity").setValue(Math.round(DATA.bgDark * 1000) / 10);
     }
-    shake = main.layers.addNull(DUR);
-    shake.name = "SCREEN SHAKE";
+    shake = screenNull("SCREEN SHAKE");
     var kids = [], i, r;
     // Ambient particles float behind the machine.
     RBASE = "Main";
@@ -4673,9 +4686,7 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
     // zooms out past the full view, so the screen stays covered.
     var wcam = null;
     if (DATA.winCamera) {
-      wcam = main.layers.addNull(DUR);
-      wcam.name = "WIN CAMERA";
-      pos(wcam, [W / 2, H / 2]);
+      wcam = screenNull("WIN CAMERA");
       var WK = DATA.winCamera, wt = [], wp = [], wsc = [];
       for (i = 0; i < WK.length; i++) { wt.push(WK[i][0]); wp.push([WK[i][1], WK[i][2]]); wsc.push([WK[i][3], WK[i][3]]); }
       P(wcam, "ADBE Position").setValuesAtTimes(wt, wp);
@@ -4691,9 +4702,7 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
     // CAMERA: the whole scene hangs from it; it pushes in on anticipation.
     var cam = null;
     if (DATA.camera) {
-      cam = main.layers.addNull(DUR);
-      cam.name = "CAMERA";
-      pos(cam, [W / 2, H / 2]);
+      cam = screenNull("CAMERA");
       if (wcam) wcam.parent = cam;
       else {
         shake.parent = cam;
@@ -4726,9 +4735,7 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
     // spin and lets go as they stop (or hands on to the tease or the win
     // camera). Spin Push % scales it.
     if (DATA.spinPush) {
-      var scam = main.layers.addNull(DUR);
-      scam.name = "SPIN CAMERA";
-      pos(scam, [W / 2, H / 2]);
+      var scam = screenNull("SPIN CAMERA");
       if (cam) cam.parent = scam;
       else if (wcam) wcam.parent = scam;
       else {

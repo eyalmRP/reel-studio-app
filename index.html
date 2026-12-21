@@ -3518,12 +3518,17 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
   // Font, switched off: turn it on (and the art off) to change the words or
   // the font. Each use springs in and breathes.
   function titlePH(key) {
-    var cache = fShPH ? SPH : PH;
+    // A title painted for this format alone (its rows or size differ from
+    // the shared one's: a tall format's two rows) stays this format's; the
+    // others use the shared one (else the first format's own title stood
+    // in every format: the 4-3 v396 stills).
+    var mine = !fShPH || !!(DATA.titleOwn && DATA.titleOwn[key]);
+    var cache = mine ? PH : SPH;
     if (cache.hasOwnProperty("Title " + key)) return cache["Title " + key];
     var it = imp(DATA.assets.titles[key]);
     if (!it) { cache["Title " + key] = null; return null; }
     var art = DATA.titleArt && DATA.titleArt[key];
-    return shph("Title " + key, "Titles", it.width, it.height, DUR + 2, function (c) {
+    return (mine ? ph : shph)("Title " + key, "Titles", it.width, it.height, DUR + 2, function (c) {
       var L, fc = null;
       if (art && art.frames.length > 1) {
         // Your animation: its frames one after another in a comp of their
@@ -6073,6 +6078,27 @@ function hb(t, a, b) { if (t <= a || t >= b || b <= a) return 0; var D = b - a, 
   function buildCollect(comp, R, rel) {
     var C = R.collect, i;
     var target = [DATA.machineX, DATA.hold ? DATA.hold.barY : H * 0.15];
+    // The preview draws the coins, their values, trails and lights under
+    // the collect plaque, which takes them in: here they fly in a comp of
+    // their own (its layer "Flying Coins", the round's clock) under a copy of the
+    // plaque that hides them where it stands (its Alpha Inverted track
+    // matte, switched off). Else each coin rested on the total until the
+    // next landed (the 4-3 v396 landing frames).
+    if (DATA.hold) {
+      var outer = comp;
+      comp = addComp(RBASE + " Coins" + SUFFIX, W, H, outer.duration, fRounds);
+      comp.motionBlur = true;
+      var CC = outer.layers.add(comp);
+      CC.name = "Flying Coins";
+      var PM = inst(outer, boxSrc("collect", "Collect Plaque", DATA.hold.collectW, H * 0.075, DATA.boxes.collect), "Plaque Matte", [DATA.machineX, DATA.hold.barY]);
+      if (PM) {
+        try {
+          if (CC.setTrackMatte) CC.setTrackMatte(PM, TrackMatteType.ALPHA_INVERTED);
+          else CC.trackMatteType = TrackMatteType.ALPHA_INVERTED;
+        } catch (eTM) {}
+        PM.enabled = false;
+      }
+    }
     for (i = 0; i < C.items.length; i++) {
       var it = C.items[i], a = rel(it.at), l = rel(it.lift), b = rel(it.arrive);
       if (l <= a) l = a + 0.01;

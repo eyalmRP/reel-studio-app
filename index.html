@@ -4118,10 +4118,11 @@ keeps its shape`,x.x+x.w/2,x.y+x.h/2-110,{size:26});let g=l.x,k=c.y+c.h+70;for(l
           var pre = "var lf = " + e[1] + "; var ph = ((time + " + e[2] + " * lf) % lf) / lf;\n";
           ellipse(g, [ex, cy], [r4(cw * e[4] * 0.36), r4(cw * e[4] * 0.36)]).property("ADBE Vector Ellipse Position").expression =
             pre + "[" + r4(ex) + " + Math.sin(ph * 9 + " + k + ") * " + r4(cw * 0.06) + ", " + r4(cy - h / 2) + " + " + r4(h) + " * (1 - ph) + " + r4(e[3] * chh * 0.2) + "];";
-          fill(g, TL[0].ember, 90).property("ADBE Vector Fill Opacity").expression = pre + "(1 - ph) * 90;";
+          var ef = fill(g, TL[0].ember, 90);
+          ef.property("ADBE Vector Fill Opacity").expression = pre + "(1 - ph) * 90;";
           // In the lower half's color until it is up in the upper one.
           if (two) {
-            g.property("ADBE Vectors Group").property("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").expression =
+            ef.property("ADBE Vector Fill Color").expression =
               pre + "var q = Math.max(0, Math.min(1, (0.5 - ph) / ${Vd.soft} + 0.5)), a = [" + TL[0].ember.join(", ") + "], b = [" + TL[1].ember.join(", ") + "];\n[a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q, 1];";
           }
         }
